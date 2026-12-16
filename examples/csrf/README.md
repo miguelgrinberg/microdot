@@ -5,7 +5,7 @@ works.
 
 ## Running the example
 
-Start by cloning the repostory or copying the two example files *app.py* and
+Start by cloning the repository or copying the two example files *app.py* and
 *evil.py* to your computer. The only dependency these examples need to run is `microdot`, so create a virtual environment and run:
 
     pip install microdot

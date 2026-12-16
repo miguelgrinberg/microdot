@@ -160,7 +160,7 @@ def mro(cls):  # pragma: no cover
     mro_list = _mro(cls)
 
     # If a class appears multiple times (due to multiple inheritance) remove
-    # all but the last occurence. This matches the method resolution order
+    # all but the last occurrence. This matches the method resolution order
     # of MicroPython, but not CPython.
     mro_pruned = []
     for i in range(len(mro_list)):

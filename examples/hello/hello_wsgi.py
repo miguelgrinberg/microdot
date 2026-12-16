@@ -31,7 +31,7 @@ def shutdown(request):
 
 
 if __name__ == '__main__':
-    print('''Use a WSGI web server to run this applicaton.
+    print('''Use a WSGI web server to run this application.
 Example:
     gunicorn hello_wsgi:app
 ''')

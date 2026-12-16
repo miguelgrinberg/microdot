@@ -31,7 +31,7 @@ async def shutdown(request):
 
 
 if __name__ == '__main__':
-    print('''Use an ASGI web server to run this applicaton.
+    print('''Use an ASGI web server to run this application.
 Example:
     uvicorn hello_asgi:app
 ''')

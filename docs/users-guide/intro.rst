@@ -140,7 +140,7 @@ arguments to configure the web server.
 - ``host``: The IP address of the network interface to listen on. By default
   the server listens on all available interfaces. To listen only on the local
   loopback interface, pass ``'127.0.0.1'`` as value for this argument.
-- ``debug``: when set to ``True``, the server ouputs logging information to the
+- ``debug``: when set to ``True``, the server outputs logging information to the
   console. The default is ``False``.
 - ``ssl``: an ``SSLContext`` instance that configures the server to use TLS
   encryption, or ``None`` to disable TLS use. The default is ``None``. The

@@ -53,7 +53,7 @@ def get_current_time():
 
 def get_current_weather():
     """Read the temperature and humidity from the DHT22 sensor.
-    Returns them as a tuple. The returned temperature is in degrees Celcius.
+    Returns them as a tuple. The returned temperature is in degrees Celsius.
     The humidity is a 0-100 percentage.
     """
     d = dht.DHT22(machine.Pin(config.DHT22_PIN))
