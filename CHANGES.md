@@ -1,5 +1,9 @@
 # Microdot change log
 
+**Release 2.8.1** - 2026-12-22
+
+- Improved detection of part boundaries in the form data parser ([commit](https://code.miguelgrinberg.com/miguelgrinberg/microdot.git/commit/1615cf4f62b2d579b50372afc2b99d4019a33983))
+
 **Release 2.8.0** - 2026-11-15
 
 - Use `MultiDict` for multipart form and files, also improved `Request.form` and `Request.files` type hints [#10005](https://code.miguelgrinberg.com/miguelgrinberg/microdot.git/issues/10005) ([commit](https://code.miguelgrinberg.com/miguelgrinberg/microdot.git/commit/d14a38ac683e4f0687a10e2dfca8246725f03372))
