@@ -14,11 +14,13 @@ async def index(request):
 @with_form_data
 async def upload(request):
     print('Form fields:')
-    for field, value in request.form.items():
+    for field in request.form:
+        value = request.form[field]
         print(f'- {field}: {value}')
     print('\nFile uploads:')
-    for field, value in request.files.items():
-        print(f'- {field}: {value.filename}, {await value.read()}')
+    for field in request.files:
+        file = request.files[field]
+        print(f'- {field}: {file.filename}, {await file.read()}')
     return 'We have received your data!'
 
 

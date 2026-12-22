@@ -27,7 +27,7 @@ class TestMultipart(unittest.TestCase):
                 d[key] = value
             return d
 
-        @app.post('/async')
+        @app.post('/submit')
         @with_form_data
         async def async_route(req):
             d = {}
@@ -52,7 +52,7 @@ class TestMultipart(unittest.TestCase):
         self.assertEqual(res.json, {'foo': ['bar'], 'baz': ['baz']})
 
         res = self._run(client.post(
-            '/async', headers={
+            '/submit', headers={
                 'Content-Type': 'multipart/form-data; boundary=boundary',
             },
             body=(
@@ -71,7 +71,7 @@ class TestMultipart(unittest.TestCase):
 
         app = Microdot()
 
-        @app.post('/async')
+        @app.post('/submit')
         @with_form_data
         async def async_route(req):
             d = {}
@@ -86,7 +86,7 @@ class TestMultipart(unittest.TestCase):
         client = TestClient(app)
 
         res = self._run(client.post(
-            '/async', headers={
+            '/submit', headers={
                 'Content-Type': 'multipart/form-data; boundary=boundary',
             },
             body=(
@@ -142,7 +142,7 @@ class TestMultipart(unittest.TestCase):
     def test_file_save(self):
         app = Microdot()
 
-        @app.post('/async')
+        @app.post('/submit')
         @with_form_data
         async def async_route(req):
             for _, files in req.files.items():
@@ -152,7 +152,7 @@ class TestMultipart(unittest.TestCase):
         client = TestClient(app)
 
         res = self._run(client.post(
-            '/async', headers={
+            '/submit', headers={
                 'Content-Type': 'multipart/form-data; boundary=boundary',
             },
             body=(
@@ -171,35 +171,55 @@ class TestMultipart(unittest.TestCase):
     def test_no_form(self):
         app = Microdot()
 
-        @app.post('/async')
+        @app.post('/submit')
         @with_form_data
         async def async_route(req):
             return str(req.form)
 
         client = TestClient(app)
 
-        res = self._run(client.post('/async', body={'foo': 'bar'}))
+        res = self._run(client.post('/submit', body={'foo': 'bar'}))
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.text, 'None')
 
     def test_no_content_type(self):
         app = Microdot()
 
-        @app.route('/async', methods=['GET', 'POST'])
+        @app.route('/submit', methods=['GET', 'POST'])
         @with_form_data
         async def async_route(req):
             return str(req.form)
 
         client = TestClient(app)
 
-        res = self._run(client.get('/async'))
+        res = self._run(client.get('/submit'))
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.text, 'None')
+
+    def test_no_boundary(self):
+        app = Microdot()
+
+        @app.post('/submit')
+        @with_form_data
+        async def async_route(req):
+            return str(req.form)
+
+        client = TestClient(app)
+
+        # try different payload sizes to account for varying buffer boundaries
+        for i in range(600):
+            res = self._run(client.post(
+                '/submit', headers={
+                    'Content-Type': 'multipart/form-data; boundary=boundary',
+                },
+                body=b'x' * i,
+            ))
+            self.assertEqual(res.status_code, 400)
 
     def test_upload_iterator(self):
         app = Microdot()
 
-        @app.post('/async')
+        @app.post('/submit')
         async def async_route(req):
             d = {}
             async for name, value in FormDataIter(req):
@@ -214,7 +234,7 @@ class TestMultipart(unittest.TestCase):
         client = TestClient(app)
 
         res = self._run(client.post(
-            '/async', headers={
+            '/submit', headers={
                 'Content-Type': 'multipart/form-data; boundary=boundary',
             },
             body=(
@@ -293,3 +313,40 @@ class TestMultipart(unittest.TestCase):
                                     'f': ['f1|text/plain|file1',
                                           'f2|text/plain|file2'],
                                     'g': ['g|text/html|<p>hello</p>']})
+
+    def test_file_read(self):
+        app = Microdot()
+
+        @app.post('/submit/<int:block_size>')
+        async def async_route(req, block_size):
+            async for name, file in FormDataIter(req):
+                assert name == 'f'
+                data = b''
+                while True:
+                    b = await file.read(block_size)
+                    if not b:
+                        break
+                    data += b
+            return data.decode()
+
+        client = TestClient(app)
+
+        body = (
+            b'--boundary\r\n'
+            b'Content-Disposition: form-data; name="f"; filename="f.txt"\r\n'
+            b'Content-Type: text/plain\r\n\r\n' + b'0123' * 400 + b'\r\n'
+            b'--boundary--\r\n'
+        )
+
+        # try different read sizes to account for varying buffering boundaries
+        for i in range(-1, 1201):
+            if i == 0:
+                continue
+            res = self._run(client.post(
+                f'/submit/{i}', headers={
+                    'Content-Type': 'multipart/form-data; boundary=boundary',
+                },
+                body=body,
+            ))
+            assert res.status_code == 200
+            assert res.text == '0123' * 400, f'block_size == {i}'

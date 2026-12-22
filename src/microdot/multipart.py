@@ -125,18 +125,28 @@ class FormDataIter:
 
     async def _read_buffer(self, n=-1):
         data = b''
+        m = self.buffer_size
         while n == -1 or len(data) < n:
             await self._fill_buffer()
             s = self.buffer.split(self.boundary, 1)
-            data += s[0][:n] if n != -1 else s[0]
-            self.buffer = s[0][n:] if n != -1 else b''
-            if len(s) == 2:  # pragma: no branch
+            if n != -1:
+                # we never consume more than self.buffer_size, to make sure we
+                # do not swallow a boundary
+                m = n - len(data)
+                if m > self.buffer_size:
+                    m = self.buffer_size
+            data += s[0][:m]
+            self.buffer = s[0][m:]
+            if len(s) == 2:
                 # the end of this part is in the buffer
                 if len(self.buffer) < 2:
                     # we have read all the way to the end of this part
                     data = data[:-(2 - len(self.buffer))]  # remove last "\r\n"
                 self.buffer += self.boundary + s[1]
                 return data
+            elif len(s[0]) == 0:
+                # we reached EOF on a malformed request without a boundary
+                break
         return data
 
 
