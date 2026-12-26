@@ -88,10 +88,13 @@ class Login:
             days = 30 if remember is True else int(remember)
             self._update_remember_cookie(request, days, session['_user_id'])
 
-        next_url = request.args.get('next', redirect_url)
-        if not next_url.startswith('/'):
-            next_url = redirect_url
-        return redirect(next_url)
+        if 'next' in request.args:
+            next_url = request.args['next']
+            if next_url.startswith('/') and '//' not in next_url \
+                    and '\\' not in next_url:
+                # only local redirects are accepted
+                redirect_url = next_url
+        return redirect(redirect_url)
 
     async def logout_user(self, request):
         """Log a user out.

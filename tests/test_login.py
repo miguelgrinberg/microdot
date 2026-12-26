@@ -98,7 +98,7 @@ class TestLogin(unittest.TestCase):
         self.assertEqual(res.status_code, 302)
         self.assertEqual(res.headers['Location'], '/login?next=/foo')
 
-    def test_login_bad_redirect(self):
+    def test_login_redirect(self):
         class User:
             def __init__(self, id, name):
                 self.id = id
@@ -122,7 +122,31 @@ class TestLogin(unittest.TestCase):
             return await login.login_user(request, User(1, 'user'))
 
         client = TestClient(app)
+        res = self._run(client.post('/login'))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.headers['Location'], '/')
         res = self._run(client.post('/login?next=http://example.com'))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.headers['Location'], '/')
+        res = self._run(client.post('/login?next=/some-page?x=1'))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.headers['Location'], '/some-page?x=1')
+        res = self._run(client.post('/login?next=some-page?x=1'))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.headers['Location'], '/')
+        res = self._run(client.post('/login?next=//example.com'))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.headers['Location'], '/')
+        res = self._run(client.post('/login?next=http:\\\\example.com'))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.headers['Location'], '/')
+        res = self._run(client.post('/login?next=\\\\example.com'))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.headers['Location'], '/')
+        res = self._run(client.post('/login?next=/\\example.com'))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.headers['Location'], '/')
+        res = self._run(client.post('/login?next=\\/example.com'))
         self.assertEqual(res.status_code, 302)
         self.assertEqual(res.headers['Location'], '/')
 
