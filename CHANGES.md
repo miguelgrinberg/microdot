@@ -1,5 +1,10 @@
 # Microdot change log
 
+**Release 2.8.2** - 2026-12-26
+
+- Multipart: clean up temporary files in badly formatted requests ([commit](https://code.miguelgrinberg.com/miguelgrinberg/microdot.git/commit/2a423627a504d9386ed85d257e7eaf4f5dfa6c7a))
+- Login: more robust validation of redirect URLs ([commit](https://code.miguelgrinberg.com/miguelgrinberg/microdot.git/commit/0600375b9083cc1416da81198af83f3e7fdfb538))
+
 **Release 2.8.1** - 2026-12-22
 
 - Improved detection of part boundaries in the form data parser ([commit](https://code.miguelgrinberg.com/miguelgrinberg/microdot.git/commit/1615cf4f62b2d579b50372afc2b99d4019a33983))
