@@ -290,22 +290,22 @@ def with_form_data(f):
     async def wrapper(request, *args, **kwargs):
         form = MultiDict()
         files = MultiDict()
-        async for name, value in FormDataIter(request):
-            if isinstance(value, FileUpload):
-                files[name] = await value.copy()
-            else:
-                form[name] = value
-        if form or files:
-            request._form = form
-            request._files = files
         try:
+            async for name, value in FormDataIter(request):
+                if isinstance(value, FileUpload):
+                    files[name] = await value.copy()
+                else:
+                    form[name] = value
+            if form or files:
+                request._form = form
+                request._files = files
             ret = f(request, *args, **kwargs)
             if iscoroutine(ret):
                 ret = await ret
+            return ret
         finally:
-            if request.files:
-                for files in request.files.values():
-                    for file in files:
-                        await file.close()
-        return ret
+            for fs in files.values():
+                for file in fs:
+                    await file.close()
+
     return wrapper
